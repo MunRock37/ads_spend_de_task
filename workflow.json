@@ -1,0 +1,164 @@
+{
+    "name": "My workflow",
+    "nodes": [
+      {
+        "parameters": {},
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          0,
+          0
+        ],
+        "id": "33edf81d-31f7-48fd-bdae-44dfbca415ce",
+        "name": "When clicking ‘Execute workflow’"
+      },
+      {
+        "parameters": {
+          "operation": "download",
+          "fileId": {
+            "__rl": true,
+            "value": "1xBxE3-N1z3Bk3i324KYjdC-U7frLoK_A",
+            "mode": "list",
+            "cachedResultName": "ads_spend.csv",
+            "cachedResultUrl": "https://drive.google.com/file/d/1xBxE3-N1z3Bk3i324KYjdC-U7frLoK_A/view?usp=drivesdk"
+          },
+          "options": {}
+        },
+        "type": "n8n-nodes-base.googleDrive",
+        "typeVersion": 3,
+        "position": [
+          208,
+          0
+        ],
+        "id": "2be31a21-1657-43a9-a2fa-17f43a42a614",
+        "name": "Download file",
+        "credentials": {
+          "googleDriveOAuth2Api": {
+            "id": "B2eCem1iTJLR9RgL",
+            "name": "Google Drive account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "options": {}
+        },
+        "type": "n8n-nodes-base.extractFromFile",
+        "typeVersion": 1,
+        "position": [
+          416,
+          0
+        ],
+        "id": "874ee87c-2437-42c5-9e8f-c78aa57c9dde",
+        "name": "Extract from File"
+      },
+      {
+        "parameters": {
+          "table": "ads_spend",
+          "columns": "date, platform, account, campaign, country, device, spend, clicks, impressions, conversions, load_date, source_file_name"
+        },
+        "type": "n8n-nodes-base.snowflake",
+        "typeVersion": 1,
+        "position": [
+          832,
+          0
+        ],
+        "id": "01065594-296c-451e-9378-de279647921b",
+        "name": "Snowflake",
+        "credentials": {
+          "snowflake": {
+            "id": "tQJm6iWLNP0rc10g",
+            "name": "Snowflake account"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "assignments": {
+            "assignments": [
+              {
+                "id": "a629ef96-fc08-4087-855e-dbb28486c3af",
+                "name": "load_date",
+                "value": "={{ $now.toISO() }}\n",
+                "type": "string"
+              },
+              {
+                "id": "73622fd2-afa7-403a-b48d-2c51dd22f04d",
+                "name": "source_file_name",
+                "value": "={{ \"ads_spend.csv\" }}\n",
+                "type": "string"
+              }
+            ]
+          },
+          "includeOtherFields": true,
+          "options": {}
+        },
+        "type": "n8n-nodes-base.set",
+        "typeVersion": 3.4,
+        "position": [
+          624,
+          0
+        ],
+        "id": "c7496d0b-674c-4504-bf9e-15f82a221134",
+        "name": "Edit Fields"
+      }
+    ],
+    "pinData": {},
+    "connections": {
+      "When clicking ‘Execute workflow’": {
+        "main": [
+          [
+            {
+              "node": "Download file",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Download file": {
+        "main": [
+          [
+            {
+              "node": "Extract from File",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Extract from File": {
+        "main": [
+          [
+            {
+              "node": "Edit Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edit Fields": {
+        "main": [
+          [
+            {
+              "node": "Snowflake",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "active": false,
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "versionId": "43fe1b99-16fb-44c6-891b-91668bd2ec02",
+    "meta": {
+      "templateCredsSetupCompleted": true,
+      "instanceId": "a165233ecdf527c656f0d7b98469f6c4bb6d731fceb1d1b61b61a34e8dc5f4ed"
+    },
+    "id": "jBuoBsJxjQm8xsOk",
+    "tags": []
+  }
